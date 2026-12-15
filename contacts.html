@@ -65,20 +65,24 @@
             <hr>
 
 
-            <!-- NEW: Contact form (display only, no submission) -->
-            <form class="contact-form" onsubmit="return false;">
+            <!-- Contact form with JavaScript validation (novalidate: our own messages are used) -->
+            <form class="contact-form" id="contactForm" novalidate>
 
                 <label for="name">Enter your Name:</label>
                 <input type="text" id="name" name="name">
+                <span class="error-message" id="name-error"></span>
 
                 <label for="email">E-mail address*:</label>
                 <input type="email" id="email" name="email">
+                <span class="error-message" id="email-error"></span>
 
                 <label for="subject">Message Subject:</label>
                 <input type="text" id="subject" name="subject">
+                <span class="error-message" id="subject-error"></span>
 
                 <label for="message">Enter your Message*:</label>
                 <textarea id="message" name="message"></textarea>
+                <span class="error-message" id="message-error"></span>
 
                 <label class="copy-option" for="copy">
                     <input type="checkbox" id="copy" name="copy">
@@ -86,6 +90,8 @@
                 </label>
 
                 <button type="submit">Send</button>
+
+                <p class="form-success" id="form-success"></p>
 
             </form>
 
@@ -104,6 +110,89 @@
         </nav>
         <p>&copy; 2026 Paul Mwangi</p>
     </footer>
+
+
+    <!-- NEW: JavaScript form validation -->
+    <script>
+        const form = document.getElementById("contactForm");
+        const successBox = document.getElementById("form-success");
+
+        // The fields to check, and what to tell the visitor if something is wrong
+        const rules = [
+            {
+                id: "name",
+                empty: "Name is required: please enter your name."
+            },
+            {
+                id: "email",
+                empty: "E-mail address is required: please enter your e-mail address.",
+                invalid: "This e-mail address is not valid: use a format like name@example.com."
+            },
+            {
+                id: "subject",
+                empty: "Message subject is required: please enter a subject."
+            },
+            {
+                id: "message",
+                empty: "Message is required: please type your message."
+            }
+        ];
+
+        // Show or clear the error under one field
+        function setError(input, errorBox, text) {
+            errorBox.textContent = text;
+            input.classList.toggle("invalid", text !== "");
+        }
+
+        // Check one field; returns true if it is OK
+        function validateField(rule) {
+            const input = document.getElementById(rule.id);
+            const errorBox = document.getElementById(rule.id + "-error");
+            const value = input.value.trim();
+            let text = "";
+
+            if (value === "") {
+                text = rule.empty;
+            } else if (rule.id === "email" && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value)) {
+                text = rule.invalid;
+            }
+
+            setError(input, errorBox, text);
+            return text === "";
+        }
+
+        // When Send is clicked
+        form.addEventListener("submit", function (event) {
+            event.preventDefault();
+            successBox.textContent = "";
+
+            let firstInvalid = null;
+
+            rules.forEach(function (rule) {
+                if (!validateField(rule) && firstInvalid === null) {
+                    firstInvalid = document.getElementById(rule.id);
+                }
+            });
+
+            if (firstInvalid !== null) {
+                firstInvalid.focus();
+                return;
+            }
+
+            successBox.textContent = "Thank you! All the information is filled in correctly.";
+            form.reset();
+        });
+
+        // Clear a field's error as soon as the visitor starts typing in it
+        rules.forEach(function (rule) {
+            const input = document.getElementById(rule.id);
+            const errorBox = document.getElementById(rule.id + "-error");
+
+            input.addEventListener("input", function () {
+                setError(input, errorBox, "");
+            });
+        });
+    </script>
 
 </body>
 

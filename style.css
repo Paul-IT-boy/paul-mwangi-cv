@@ -401,3 +401,34 @@ footer p {
     }
 
 }
+
+
+/* =========================
+   NEW: FORM VALIDATION MESSAGES
+   ========================= */
+
+.error-message {
+    display: block;
+
+    margin-top: 3px;
+
+    color: #c00000;
+
+    font-size: 13px;
+    font-weight: bold;
+}
+
+.contact-form input.invalid,
+.contact-form textarea.invalid {
+    border: 2px solid #c00000;
+
+    background-color: #fff0f0;
+}
+
+.form-success {
+    margin: 12px 0 0;
+
+    color: #0b7a0b;
+
+    font-weight: bold;
+}
